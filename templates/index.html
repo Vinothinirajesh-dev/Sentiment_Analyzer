@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sentiment Analyzer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f1a;
+            color: white;
+            min-height: 100vh;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #00b4d8;
+        }
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 40px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #00b4d8;
+            background: #1a1a2e;
+            color: white;
+            font-size: 1em;
+            resize: vertical;
+            min-height: 120px;
+        }
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 15px;
+            background: #00b4d8;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #0096c7; }
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            background: #1a1a2e;
+            border-left: 6px solid;
+            text-align: center;
+        }
+        .result h2 { font-size: 2em; margin-bottom: 10px; }
+        .score-bar-container {
+            background: #333;
+            border-radius: 10px;
+            height: 20px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .score-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        .history {
+            margin-top: 40px;
+        }
+        .history h3 {
+            color: #00b4d8;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        .history-item {
+            background: #1a1a2e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-item .label-positive { color: #00ff88; font-weight: bold; }
+        .history-item .label-negative { color: #ff4444; font-weight: bold; }
+        .text-preview { flex: 1; margin-right: 15px; color: #ccc; }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Sentiment Analyzer</h1>
+        <p class="subtitle">Analyze the sentiment of any text using Hugging Face AI</p>
+
+        <form method="POST">
+            <textarea name="text" placeholder="Enter a product review, tweet, or any text here...">{{ request.form.get('text', '') }}</textarea>
+            <button type="submit">🔍 Analyze Sentiment</button>
+        </form>
+
+        {% if result %}
+        <div class="result" style="border-color: {{ result.color }};">
+            <h2>{{ result.emoji }} {{ result.label }}</h2>
+            <p style="color: #aaa;">Confidence Score: <strong style="color: {{ result.color }};">{{ result.score }}%</strong></p>
+            <div class="score-bar-container">
+                <div class="score-bar" style="width: {{ result.score }}%; background: {{ result.color }};"></div>
+            </div>
+            <p style="margin-top: 15px; color: #ccc;">Text: "{{ result.text }}"</p>
+        </div>
+        {% endif %}
+
+        {% if history %}
+        <div class="history">
+            <h3>📊 Recent Analysis History</h3>
+            {% for item in history %}
+            <div class="history-item">
+                <span class="text-preview">{{ item.text[:60] }}{% if item.text|length > 60 %}...{% endif %}</span>
+                <span class="label-{{ item.label | lower }}">{{ item.label }} ({{ item.score }}%)</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <footer>
+            <p>Powered by Hugging Face Transformers | Built with Flask & MongoDB</p>
+        </footer>
+    </div>
+</body>
+</html>
